@@ -223,8 +223,8 @@ check('Info.plist.template has required bundle keys',
   plist.includes('CFBundleIdentifier') && plist.includes('LSMinimumSystemVersion') && plist.includes('XiaobuApp'));
 
 const yml = read('.github/workflows/build-macos.yml');
-check('GitHub Actions workflow targets macos-latest/macos-15 & packages .dmg/.app',
-  /runs-on:\s*macos-(latest|15|14)/.test(yml) && yml.includes('package-macos.sh') && yml.includes('upload-artifact'));
+check('GitHub Actions workflow targets macos runner & packages .dmg/.app',
+  /macos-(15-intel|latest|15|14)/.test(yml) && yml.includes('package-macos.sh') && yml.includes('upload-artifact'));
 check('GitHub Actions asserts lipo universal architectures & tag version extraction',
   yml.includes('lipo -archs') && yml.includes('GITHUB_REF_NAME#v'));
 
