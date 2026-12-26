@@ -1,0 +1,2001 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-tone="skylight" data-reduce-transparency="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="light dark">
+<title>小步 · 清透版 (macOS) 使用与构建说明</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%23EDF4FC' stroke='%239EC4EA' stroke-width='2'/%3E%3Cpath d='M16 44q6-2.5 5.5-14C21 18 27.5 12 37 12c8.5 0 14 5.5 14 14.5 0 6.5-6.2 9.2-7.8 14.5l-.8 9.2Q26.5 56 16 44Z' fill='%23FFFFFF' stroke='%2328425B' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M50.8 25q1 2.2 5.4 3.2c3 1.4-3.2 5.6-9.5 3.2q-2.2-1.5.8-4.8Z' fill='%23F0A548' stroke='%2328425B' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M21 35q10 5 24 3.2l-.8 6.4q-12 2.4-24.8-4Z' fill='%233B8CE2' stroke='%2328425B' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cellipse cx='40.5' cy='24' rx='2.3' ry='2.8' fill='%23223648'/%3E%3Cellipse cx='35.2' cy='29.5' rx='4.2' ry='2.2' fill='%23F5B4A0'/%3E%3C/svg%3E">
+<style>
+/* App Craft Clear (V5C) — Xiaobu Clear macOS Interactive README
+ * Z0 Natural Skylight Air -> Z1 Quiet Matte Cards (Z1.5 Restrained Lens Hero)
+ * -> Z2 Frosted Acrylic (2.6% feTurbulence Grain) -> Z3 Scheme C Clear-Cut Controls
+ */
+:root {
+  --font-sans: "Noto Sans SC", "Source Han Sans SC", sans-serif;
+  --font-mono: "Noto Sans Mono", "JetBrains Mono", ui-monospace, "Noto Sans SC", "Source Han Sans SC", monospace;
+
+  /* 4px / 8px Spatial Rhythm Scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* Concentric Radius Scale */
+  --r-card: 20px;
+  --r-inner: 12px;
+  --r-ctrl: 10px;
+  --r-sm: 8px;
+  --r-pill: 999px;
+
+  --glass-scale: 1;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Z0 Natural Skylight Daylight Air (<= 0.34, zero purple/pink) */
+  --desk-bg:
+    radial-gradient(62% 66% at 14% 18%, rgba(104, 168, 232, 0.30) 0%, transparent 68%),
+    radial-gradient(56% 58% at 86% 16%, rgba(238, 202, 168, 0.24) 0%, transparent 66%),
+    radial-gradient(58% 62% at 50% 88%, rgba(102, 192, 164, 0.18) 0%, transparent 68%),
+    #E6ECF2;
+
+  --mica-bg: rgba(246, 248, 251, 0.78);
+  --mica-solid: #EEF1F5;
+  --rail-bg: rgba(240, 245, 250, 0.66);
+  --rail-sep: rgba(16, 40, 68, 0.068);
+
+  /* Z1 Quiet Matte Reading Cards */
+  --card-bg: rgba(255, 255, 255, 0.80);
+  --card-solid: #FFFFFF;
+  --card-border: rgba(16, 40, 68, 0.072);
+  --card-shadow:
+    0 1px 2px rgba(16, 40, 68, 0.036),
+    0 12px 28px -14px rgba(16, 40, 68, 0.085);
+  --inner-tint: rgba(16, 46, 78, 0.038);
+  --inner-tint-hover: rgba(16, 46, 78, 0.065);
+  --code-bg: rgba(16, 44, 76, 0.044);
+  --divider: rgba(16, 40, 68, 0.072);
+
+  /* Z1.5 Restrained Optical Lens Hero (only 1 hero stage on page) */
+  --lens-hero-bg:
+    radial-gradient(92% 132% at 14% 96%, rgba(40, 174, 138, 0.18) 0%, rgba(76, 198, 166, 0.05) 52%, transparent 80%),
+    radial-gradient(88% 126% at 84% 10%, rgba(54, 144, 232, 0.21) 0%, rgba(112, 184, 246, 0.06) 52%, transparent 80%),
+    radial-gradient(66% 90% at 52% 0%, rgba(244, 198, 152, 0.12) 0%, transparent 74%),
+    linear-gradient(166deg, rgba(255, 255, 255, 0.82) 0%, rgba(246, 251, 255, 0.60) 54%, rgba(255, 255, 255, 0.78) 100%);
+  --lens-hero-shadow:
+    0 0 0 0.75px rgba(255, 255, 255, 0.90),
+    0 0 0 1.25px rgba(20, 92, 168, 0.082),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    0 18px 40px -18px rgba(24, 114, 196, 0.18),
+    0 3px 10px -4px rgba(16, 40, 68, 0.06);
+
+  /* Z2 Frosted Acrylic Popovers & Bars */
+  --acrylic-bg: rgba(248, 251, 254, 0.88);
+  --mobile-nav-bg: rgba(248, 251, 254, 0.93);
+  --scroll-thumb: rgba(16, 40, 68, 0.18);
+  --scroll-thumb-h: rgba(16, 40, 68, 0.32);
+  --chk-border: rgba(16, 40, 68, 0.30);
+  --acrylic-shadow:
+    0 0 0 0.75px rgba(16, 44, 76, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 20px 46px -12px rgba(14, 38, 66, 0.18);
+  --grain-op: 0.026;
+
+  /* Z3 Scheme C Clear-Cut Liquid Glass Controls */
+  --lg-track-bg: rgba(15, 23, 34, 0.048);
+  --lg-track-shadow: inset 0 1px 1.5px rgba(15, 23, 34, 0.055);
+  --lg-thumb-bg: rgba(255, 255, 255, 0.80);
+  --lg-thumb-bg-h: rgba(255, 255, 255, 0.94);
+  --lg-thumb-shadow:
+    0 1px 2px rgba(15, 23, 34, 0.06),
+    0 4px 12px -4px rgba(15, 23, 34, 0.09);
+  --lg-rim-neutral: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(15,23,34,0.08) 44%, rgba(15,23,34,0.09) 60%, rgba(255,255,255,0.88) 100%);
+  --lg-clear-bg: rgba(255, 255, 255, 0.46);
+  --lg-clear-bg-h: rgba(255, 255, 255, 0.68);
+  --lg-clear-glow: rgba(120, 192, 255, 0.26);
+
+  --lg-accent-bg: rgba(13, 107, 206, 0.085);
+  --lg-accent-bg-h: rgba(13, 107, 206, 0.145);
+  --lg-accent-ink: #0B4B92;
+  --lg-accent-ico: #0D6BCE;
+  --lg-accent-glow: rgba(96, 178, 255, 0.34);
+  --lg-accent-shadow:
+    0 1px 2px rgba(13, 74, 146, 0.08),
+    0 8px 20px -10px rgba(13, 107, 206, 0.22);
+  --lg-rim-accent: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(13,107,206,0.26) 44%, rgba(13,107,206,0.18) 60%, rgba(255,255,255,0.90) 100%);
+
+  /* Ink & Semantic Tokens (WCAG AA >= 4.5:1) */
+  --ink-1: #141B24;
+  --ink-2: #465362;
+  --ink-3: #647282;
+  --accent: #0D6BCE;
+  --accent-soft: rgba(13, 107, 206, 0.10);
+  --emerald: #0E825E;
+  --emerald-soft: rgba(14, 130, 94, 0.11);
+  --amber: #A66014;
+  --amber-soft: rgba(166, 96, 20, 0.11);
+  --sub-hover: rgba(15, 23, 34, 0.045);
+
+  --logo-tile: #EDF4FC;
+  --logo-rim: #9EC4EA;
+  --duck-body: #FFFFFF;
+  --duck-stroke: #28425B;
+  --duck-bill: #F0A548;
+  --duck-scarf: #3B8CE2;
+  --duck-cheek: #F5B4A0;
+}
+
+/* Light Tones: Warm & Sea Glass */
+[data-theme="light"][data-tone="warm"] {
+  --desk-bg:
+    radial-gradient(64% 66% at 14% 16%, rgba(238, 188, 134, 0.30) 0%, transparent 68%),
+    radial-gradient(54% 58% at 86% 20%, rgba(136, 184, 228, 0.20) 0%, transparent 66%),
+    radial-gradient(58% 62% at 52% 88%, rgba(168, 206, 178, 0.16) 0%, transparent 68%),
+    #EFECE6;
+  --mica-bg: rgba(250, 248, 244, 0.80);
+  --mica-solid: #F3EFE9;
+  --rail-bg: rgba(246, 243, 237, 0.68);
+  --duck-scarf: #D97E4A;
+}
+
+[data-theme="light"][data-tone="seaglass"] {
+  --desk-bg:
+    radial-gradient(62% 66% at 16% 18%, rgba(92, 188, 168, 0.28) 0%, transparent 68%),
+    radial-gradient(56% 58% at 84% 18%, rgba(114, 178, 224, 0.24) 0%, transparent 66%),
+    radial-gradient(58% 62% at 50% 88%, rgba(232, 214, 182, 0.20) 0%, transparent 68%),
+    #E6EFEF;
+  --mica-bg: rgba(244, 249, 249, 0.80);
+  --mica-solid: #ECF2F2;
+  --rail-bg: rgba(237, 245, 245, 0.68);
+  --accent: #0B7A72;
+  --accent-soft: rgba(11, 122, 114, 0.10);
+  --lg-accent-bg: rgba(11, 122, 114, 0.095);
+  --lg-accent-bg-h: rgba(11, 122, 114, 0.16);
+  --lg-accent-ink: #085A54;
+  --lg-accent-ico: #0B7A72;
+  --lg-accent-glow: rgba(96, 214, 194, 0.34);
+  --lg-rim-accent: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(11,122,114,0.28) 44%, rgba(11,122,114,0.18) 60%, rgba(255,255,255,0.90) 100%);
+  --duck-scarf: #2B9286;
+}
+
+/* Dark Ethereal Mode */
+[data-theme="dark"] {
+  --desk-bg:
+    radial-gradient(60% 64% at 14% 20%, rgba(40, 114, 198, 0.18) 0%, transparent 68%),
+    radial-gradient(54% 58% at 86% 20%, rgba(188, 136, 92, 0.10) 0%, transparent 66%),
+    radial-gradient(56% 62% at 50% 88%, rgba(28, 142, 110, 0.14) 0%, transparent 68%),
+    #0A0D12;
+  --mica-bg: rgba(19, 24, 32, 0.84);
+  --mica-solid: #141921;
+  --rail-bg: rgba(16, 21, 28, 0.72);
+  --rail-sep: rgba(212, 230, 248, 0.08);
+
+  --card-bg: rgba(27, 34, 44, 0.76);
+  --card-solid: #1C232E;
+  --card-border: rgba(212, 230, 248, 0.09);
+  --card-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.52);
+  --inner-tint: rgba(255, 255, 255, 0.045);
+  --inner-tint-hover: rgba(255, 255, 255, 0.078);
+  --code-bg: rgba(8, 12, 18, 0.54);
+  --divider: rgba(212, 230, 248, 0.085);
+
+  --lens-hero-bg:
+    radial-gradient(92% 132% at 14% 96%, rgba(36, 170, 130, 0.18) 0%, transparent 76%),
+    radial-gradient(88% 126% at 82% 8%, rgba(56, 146, 238, 0.22) 0%, transparent 76%),
+    linear-gradient(166deg, rgba(30, 38, 50, 0.84) 0%, rgba(22, 30, 40, 0.72) 55%, rgba(28, 36, 48, 0.82) 100%);
+  --lens-hero-shadow:
+    0 0 0 0.75px rgba(212, 234, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 44px -18px rgba(0, 0, 0, 0.62);
+
+  --acrylic-bg: rgba(24, 31, 41, 0.90);
+  --mobile-nav-bg: rgba(24, 31, 41, 0.93);
+  --scroll-thumb: rgba(212, 230, 248, 0.18);
+  --scroll-thumb-h: rgba(212, 230, 248, 0.32);
+  --chk-border: rgba(212, 230, 248, 0.36);
+  --acrylic-shadow:
+    0 0 0 0.75px rgba(212, 234, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 22px 48px -12px rgba(0, 0, 0, 0.68);
+  --grain-op: 0.032;
+
+  --lg-track-bg: rgba(255, 255, 255, 0.06);
+  --lg-track-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  --lg-thumb-bg: rgba(255, 255, 255, 0.11);
+  --lg-thumb-bg-h: rgba(255, 255, 255, 0.16);
+  --lg-thumb-shadow: 0 2px 10px -4px rgba(0, 0, 0, 0.55);
+  --lg-rim-neutral: linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.04) 45%, rgba(255,255,255,0.04) 60%, rgba(255,255,255,0.20) 100%);
+  --lg-clear-bg: rgba(255, 255, 255, 0.055);
+  --lg-clear-bg-h: rgba(255, 255, 255, 0.105);
+  --lg-clear-glow: rgba(96, 178, 255, 0.24);
+
+  --lg-accent-bg: rgba(86, 174, 255, 0.14);
+  --lg-accent-bg-h: rgba(86, 174, 255, 0.22);
+  --lg-accent-ink: #C6E3FF;
+  --lg-accent-ico: #6CB9FF;
+  --lg-accent-glow: rgba(86, 174, 255, 0.34);
+  --lg-accent-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.52);
+  --lg-rim-accent: linear-gradient(135deg, rgba(164,214,255,0.44) 0%, rgba(86,174,255,0.12) 48%, rgba(164,214,255,0.30) 100%);
+
+  --ink-1: #F0F4F8;
+  --ink-2: #B0BECB;
+  --ink-3: #8494A6;
+  --accent: #56AEFF;
+  --accent-soft: rgba(86, 174, 255, 0.14);
+  --emerald: #38D29B;
+  --emerald-soft: rgba(56, 210, 155, 0.14);
+  --amber: #E5A65A;
+  --amber-soft: rgba(229, 166, 90, 0.14);
+  --sub-hover: rgba(255, 255, 255, 0.06);
+
+  --logo-tile: #1C2838;
+  --logo-rim: #3C5A7A;
+  --duck-body: #E8F0F8;
+  --duck-stroke: #DCE8F4;
+}
+
+/* Reduce Transparency Accessibility Fallback */
+[data-reduce-transparency="true"] .sidebar,
+[data-reduce-transparency="true"] .main-shell,
+[data-reduce-transparency="true"] .card,
+[data-reduce-transparency="true"] .hero-lens,
+[data-reduce-transparency="true"] .fly,
+[data-reduce-transparency="true"] .mobile-nav,
+[data-reduce-transparency="true"] .lg-btn-accent,
+[data-reduce-transparency="true"] .lg-btn-clear {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-reduce-transparency="true"] .sidebar,
+[data-reduce-transparency="true"] .main-shell { background: var(--mica-solid) !important; }
+[data-reduce-transparency="true"] .card,
+[data-reduce-transparency="true"] .hero-lens,
+[data-reduce-transparency="true"] .fly,
+[data-reduce-transparency="true"] .mobile-nav { background: var(--card-solid) !important; }
+[data-reduce-transparency="true"] .lg-btn-clear { background: var(--card-solid) !important; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .sidebar, .main-shell, .card, .hero-lens, .fly, .mobile-nav, .lg-btn-accent, .lg-btn-clear {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .card, .hero-lens, .fly, .mobile-nav { background: var(--card-solid) !important; }
+}
+
+/* Reset & Anti-WebView-Wrapper Hygiene */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  height: 100%;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--desk-bg);
+  color: var(--ink-1);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+/* Subtle paper air grain on Z0 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 140px 140px;
+  opacity: 0.018;
+  pointer-events: none;
+  z-index: 0;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+code, pre {
+  font-family: var(--font-mono);
+}
+
+/* Z2 Frosted Acrylic Micro-Grain Overlay */
+.grainy { position: relative; }
+.grainy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--grain);
+  background-size: 120px 120px;
+  opacity: var(--grain-op);
+  pointer-events: none;
+  z-index: 0;
+}
+.grainy > * { position: relative; z-index: 1; }
+
+/* App Dual-Glass Shell */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  overflow: hidden;
+}
+
+/* Z2 Left Continuous Frosted Acrylic Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--sp-5) var(--sp-3);
+  background: var(--rail-bg);
+  backdrop-filter: blur(calc(34px * var(--glass-scale))) saturate(145%);
+  -webkit-backdrop-filter: blur(calc(34px * var(--glass-scale))) saturate(145%);
+  border-right: 1px solid var(--rail-sep);
+  min-height: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px var(--sp-2) var(--sp-5);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  border: none;
+  background: transparent;
+  color: var(--ink-1);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  text-align: left;
+}
+.brand:hover { background: var(--sub-hover); }
+.brand-ico { width: 28px; height: 28px; flex-shrink: 0; display: inline-flex; }
+.brand-ico svg { width: 28px; height: 28px; display: block; }
+.brand-meta { display: flex; flex-direction: column; gap: 2px; }
+.brand-name { font-size: 15px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.brand-sub { font-size: 11px; font-weight: 500; color: var(--ink-3); line-height: 1.1; }
+
+.nav-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  padding: 0 var(--sp-3) var(--sp-2);
+  letter-spacing: 0.02em;
+}
+.nav-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-pill-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 38px;
+  border-radius: var(--r-ctrl);
+  background: var(--lg-thumb-bg);
+  box-shadow: var(--lg-thumb-shadow);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+.nav-btn {
+  position: relative;
+  z-index: 1;
+  height: 38px;
+  padding: 0 var(--sp-3);
+  border: none;
+  border-radius: var(--r-ctrl);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+.nav-btn:hover { color: var(--ink-1); }
+.nav-btn.is-on { color: var(--accent); font-weight: 600; }
+.nav-l { display: inline-flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+.nav-ico { width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.nav-cnt {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--inner-tint);
+}
+.nav-btn.is-on .nav-cnt { color: var(--accent); background: var(--accent-soft); }
+
+.side-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--divider);
+}
+.side-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-ctrl);
+  background: var(--inner-tint);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.side-meta strong { font-weight: 600; color: var(--ink-1); }
+
+/* Right Main Workspace */
+.main-shell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--mica-bg);
+  backdrop-filter: blur(calc(50px * var(--glass-scale))) saturate(130%);
+  -webkit-backdrop-filter: blur(calc(50px * var(--glass-scale))) saturate(130%);
+}
+
+/* Top Bar */
+.titlebar {
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-6);
+  border-bottom: 1px solid var(--divider);
+}
+.tb-l { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; flex: 1; }
+.tb-r { display: flex; align-items: center; gap: var(--sp-2); flex-shrink: 0; }
+.mobile-brand {
+  display: none;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-1);
+}
+.mobile-brand svg { width: 24px; height: 24px; }
+
+.search-pill {
+  width: min(340px, 100%);
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--lg-track-bg);
+  box-shadow: var(--lg-track-shadow);
+  cursor: text;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+.search-pill:focus-within {
+  background: var(--card-solid);
+  box-shadow: 0 0 0 2px var(--accent-soft), var(--lg-thumb-shadow);
+}
+.search-pill svg { color: var(--ink-3); flex-shrink: 0; }
+.search-pill input {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  color: var(--ink-1);
+}
+.search-pill input::placeholder { color: var(--ink-3); font-size: 13.5px; }
+.kbd {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--inner-tint);
+  white-space: nowrap;
+}
+
+/* Z3 Scheme C Clear-Cut Liquid Glass Buttons */
+.lg-rim { position: relative; }
+.lg-rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  z-index: 2;
+  background: var(--lg-rim-neutral);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.lg-btn-accent, .lg-btn-clear {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--r-pill);
+  height: 36px;
+  padding: 0 22px 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, box-shadow 140ms ease;
+}
+.lg-btn-accent.has-ico, .lg-btn-clear.has-ico { padding-left: 18px; }
+.lg-btn-accent.is-sm, .lg-btn-clear.is-sm { height: 32px; padding: 0 14px 1px; font-size: 12.5px; }
+.lg-btn-accent.is-sm.has-ico, .lg-btn-clear.is-sm.has-ico { padding-left: 12px; }
+.lg-btn-clear.is-ico { width: 36px; height: 36px; padding: 0; }
+.lg-btn-clear.is-ico.is-sm { width: 32px; height: 32px; }
+
+.lg-btn-clear {
+  background-color: var(--lg-clear-bg);
+  backdrop-filter: blur(calc(24px * var(--glass-scale))) saturate(180%);
+  -webkit-backdrop-filter: blur(calc(24px * var(--glass-scale))) saturate(180%);
+  box-shadow: var(--lg-thumb-shadow);
+  color: var(--ink-1);
+}
+.lg-btn-clear:hover {
+  background-color: var(--lg-clear-bg-h);
+  background-image: radial-gradient(112px circle at var(--mx, 50%) var(--my, 20%), var(--lg-clear-glow) 0%, transparent 72%);
+}
+
+.lg-btn-accent {
+  background-color: var(--lg-accent-bg);
+  backdrop-filter: blur(calc(24px * var(--glass-scale))) saturate(190%);
+  -webkit-backdrop-filter: blur(calc(24px * var(--glass-scale))) saturate(190%);
+  box-shadow: var(--lg-accent-shadow);
+  color: var(--lg-accent-ink);
+}
+.lg-btn-accent::before { background: var(--lg-rim-accent); }
+.lg-btn-accent svg { color: var(--lg-accent-ico); }
+.lg-btn-accent:hover {
+  background-color: var(--lg-accent-bg-h);
+  background-image: radial-gradient(112px circle at var(--mx, 50%) var(--my, 20%), var(--lg-accent-glow) 0%, transparent 72%);
+}
+.lg-btn-accent:active, .lg-btn-clear:active { transform: scale(0.965); }
+
+/* Scrollable Main Workspace */
+.ws {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--sp-6) var(--sp-6) var(--sp-8);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+.ws::-webkit-scrollbar { width: 8px; height: 8px; }
+.ws::-webkit-scrollbar-track { background: transparent; }
+.ws::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.ws::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-h); background-clip: padding-box; }
+.ws-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+/* Z1 Quiet Matte Cards & Z1.5 Hero Lens */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--card-shadow);
+  padding: var(--sp-6);
+}
+
+.hero-lens {
+  background: var(--lens-hero-bg);
+  border-radius: var(--r-card);
+  box-shadow: var(--lens-hero-shadow);
+  padding: var(--sp-6);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
+  gap: var(--sp-6);
+  align-items: center;
+}
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--inner-tint);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: var(--sp-3);
+}
+.hero-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--ink-1);
+}
+.hero-desc {
+  margin: var(--sp-3) 0 var(--sp-5);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--ink-2);
+  max-width: 560px;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+/* L1 Single Dominant Metric Anchor + Optical Alignment */
+.hero-stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  border-radius: var(--r-inner);
+  background: var(--inner-tint);
+}
+.stat-primary-lbl {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.h-num-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin-left: -2px; /* Optical left compensation for large numerals */
+  margin-top: var(--sp-1);
+}
+.h-num {
+  font-size: 54px;
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--ink-1);
+}
+.h-unit {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.stat-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--divider);
+}
+.stat-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.stat-mini b {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-1);
+}
+.stat-mini span {
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+/* Section Headers */
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-4);
+  flex-wrap: wrap;
+}
+.sec-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink-1);
+}
+.sec-sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* Single-Axis Left-Aligned Feature List (Rule 6) */
+.feature-list {
+  display: flex;
+  flex-direction: column;
+}
+.f-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: var(--sp-4);
+  padding: var(--sp-4) 0;
+  align-items: start;
+}
+.f-row + .f-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 36px; /* Divider skips the 20px icon column + 16px gap */
+  right: 0;
+  height: 1px;
+  background: var(--divider);
+}
+.f-row:first-child { padding-top: var(--sp-1); }
+.f-row:last-child { padding-bottom: var(--sp-1); }
+.f-ico {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.f-body { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.f-title-line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.f-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-1);
+}
+.dot-tag {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.pill-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--inner-tint);
+  color: var(--ink-2);
+}
+.f-desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  line-height: 1.58;
+}
+
+/* Segmented Control (Z3 Track + Sliding Thumb) */
+.seg-wrap {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--lg-track-bg);
+  box-shadow: var(--lg-track-shadow);
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.seg-btn {
+  height: 30px;
+  padding: 0 14px 1px;
+  border: none;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+.seg-btn:hover { color: var(--ink-1); }
+.seg-btn.is-on {
+  background: var(--lg-thumb-bg);
+  box-shadow: var(--lg-thumb-shadow);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Directory Grid (No nested double borders -> inner-tint) */
+.tree-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+.tree-item {
+  padding: var(--sp-4);
+  border-radius: var(--r-inner);
+  background: var(--inner-tint);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  transition: background-color 140ms ease;
+}
+.tree-item:hover { background: var(--inner-tint-hover); }
+.tree-path {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.tree-path code {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-1);
+  word-break: break-all;
+}
+.tree-desc {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+/* Interactive Cloud Release Steps (Emerald Star Completion, Zero line-through) */
+.repo-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-inner);
+  background: var(--inner-tint);
+  margin-bottom: var(--sp-4);
+  align-items: center;
+}
+.repo-bar label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.repo-bar span { font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.repo-bar input {
+  border: none;
+  background: var(--card-solid);
+  border-radius: var(--r-sm);
+  height: 36px;
+  padding: 0 var(--sp-3);
+  font-size: 16px;
+  color: var(--ink-1);
+  outline: none;
+  width: 100%;
+}
+.repo-bar input:focus { box-shadow: 0 0 0 2px var(--accent-soft); }
+
+.step-list { display: flex; flex-direction: column; gap: var(--sp-3); }
+.step-card {
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--r-inner);
+  background: var(--inner-tint);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  transition: background-color 160ms ease;
+}
+.step-card.is-done .step-name,
+.step-card.is-done .f-desc { opacity: 0.56; }
+.step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.step-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.step-chk {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.75px solid var(--chk-border);
+  background: var(--card-solid);
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 140ms ease;
+}
+.step-chk:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.step-chk:active { transform: scale(0.92); }
+.step-card.is-done .step-chk {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  color: #FFFFFF;
+}
+.step-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-1);
+}
+.step-done-badge {
+  display: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--emerald);
+  background: var(--emerald-soft);
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+.step-card.is-done .step-done-badge { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Code Blocks (No hard outer borders) */
+.code-box {
+  position: relative;
+  border-radius: var(--r-ctrl);
+  background: var(--code-bg);
+  padding: var(--sp-3) var(--sp-4);
+  overflow-x: auto;
+}
+.code-box pre {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-1);
+  white-space: pre;
+  padding-right: 76px;
+}
+.copy-btn {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+}
+
+/* Artifact Delivery Chips */
+.artifact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+.art-tile {
+  padding: var(--sp-4);
+  border-radius: var(--r-inner);
+  background: var(--inner-tint);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.art-tile strong { font-size: 13.5px; font-weight: 600; color: var(--ink-1); }
+.art-tile code { font-size: 12px; color: var(--accent); word-break: break-all; }
+.art-tile span { font-size: 12px; color: var(--ink-3); }
+
+/* CLI Command Table (Single-axis clean rows) */
+.cmd-list { display: flex; flex-direction: column; }
+.cmd-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(210px, 1.15fr) minmax(0, 1.4fr) auto;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-3);
+  border-radius: var(--r-ctrl);
+  align-items: center;
+  transition: background-color 120ms ease;
+}
+.cmd-row:hover { background: var(--inner-tint); }
+.cmd-row + .cmd-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--sp-3);
+  right: var(--sp-3);
+  height: 1px;
+  background: var(--divider);
+}
+.cmd-row code {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.cmd-row span {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* Cross-Platform Interop Grid */
+.dual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+.path-card {
+  padding: var(--sp-5);
+  border-radius: var(--r-inner);
+  background: var(--inner-tint);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.path-card-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.path-card-hd strong { font-size: 14.5px; font-weight: 600; color: var(--ink-1); }
+.path-card > code {
+  display: block;
+  font-size: 12.5px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--code-bg);
+  color: var(--ink-1);
+  word-break: break-all;
+}
+.path-card p { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+.path-card p code {
+  display: inline;
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--code-bg);
+  color: var(--ink-1);
+  white-space: nowrap;
+}
+
+.calm-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--r-inner);
+  background: var(--amber-soft);
+  color: var(--ink-1);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: var(--sp-4);
+}
+.calm-note svg { color: var(--amber); flex-shrink: 0; margin-top: 2px; }
+
+/* Right-Top Quiet Z2 Appearance Flyout */
+.fly {
+  position: fixed;
+  top: 64px;
+  right: 24px;
+  width: 288px;
+  padding: var(--sp-4);
+  border-radius: var(--r-card);
+  background: var(--acrylic-bg);
+  backdrop-filter: blur(calc(36px * var(--glass-scale))) saturate(160%);
+  -webkit-backdrop-filter: blur(calc(36px * var(--glass-scale))) saturate(160%);
+  box-shadow: var(--acrylic-shadow);
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  gap: var(--sp-4);
+  transform-origin: top right;
+}
+.fly.is-on {
+  display: flex;
+  animation: flyIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes flyIn {
+  from { opacity: 0; transform: scale(0.95) translateY(-6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.fly-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.fly-row > span {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fly-row small { font-size: 11.5px; font-weight: 400; color: var(--ink-3); }
+.sw {
+  width: 42px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  border: none;
+  background: var(--lg-track-bg);
+  box-shadow: var(--lg-track-shadow);
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 160ms ease;
+}
+.sw::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sw.is-on { background: var(--accent); }
+.sw.is-on::after { transform: translateX(18px); }
+
+.tone-swatches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-2);
+  width: 100%;
+  transition: opacity 160ms ease;
+}
+[data-theme="dark"] .tone-swatches { opacity: 0.72; }
+[data-theme="dark"] .tone-swatches:hover { opacity: 1; }
+.tone-dot {
+  height: 30px;
+  border: none;
+  border-radius: var(--r-ctrl);
+  background: var(--inner-tint);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.tone-dot.is-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.range-in {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Toast Notification */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom, 24px));
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+  background: var(--acrylic-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--acrylic-shadow);
+  color: var(--ink-1);
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+#toast[hidden] { display: none; }
+#toast svg { color: var(--emerald); }
+
+/* Mobile Bottom Capsule Nav (Hidden on Desktop) */
+.mobile-nav { display: none; }
+
+/* Search Empty State */
+.empty-msg {
+  padding: var(--sp-5);
+  border-radius: var(--r-inner);
+  background: var(--inner-tint);
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+  .hero-lens { grid-template-columns: 1fr; }
+  .artifact-grid { grid-template-columns: 1fr; }
+  .tree-grid { grid-template-columns: 1fr; }
+  .dual-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .mobile-brand { display: inline-flex; }
+  .titlebar {
+    padding: env(safe-area-inset-top, 0px) var(--sp-4) 0;
+    height: calc(56px + env(safe-area-inset-top, 0px));
+  }
+  .tb-cloud-btn { display: none; }
+  .search-pill { flex: 1; width: auto; max-width: none; min-width: 0; }
+  .kbd { display: none; }
+  .ws {
+    padding: var(--sp-4) var(--sp-4) calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+  .main-shell::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(80px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to bottom, transparent 0%, var(--mica-solid) 72%);
+    pointer-events: none;
+    z-index: 40;
+  }
+  .card, .hero-lens { padding: var(--sp-5); }
+  .hero-title { font-size: 24px; }
+  .cmd-row { grid-template-columns: 1fr auto; }
+  .cmd-row span { grid-column: 1 / -1; }
+  .repo-bar { grid-template-columns: 1fr; }
+  .fly { right: var(--sp-4); left: var(--sp-4); width: auto; }
+  #toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+  .mobile-nav {
+    position: fixed;
+    left: var(--sp-3);
+    right: var(--sp-3);
+    bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    z-index: 45;
+    height: 54px;
+    padding: 4px;
+    border-radius: var(--r-pill);
+    background: var(--mobile-nav-bg);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    box-shadow: var(--acrylic-shadow);
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    align-items: center;
+  }
+  .m-tab {
+    height: 46px;
+    border: none;
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+  }
+  .m-tab.is-on {
+    background: var(--lg-thumb-bg);
+    box-shadow: var(--lg-thumb-shadow);
+    color: var(--accent);
+    font-weight: 600;
+  }
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app-shell" role="application" aria-label="小步清透版 macOS 使用说明">
+  <aside class="sidebar grainy" aria-label="文档目录">
+    <div>
+      <div class="brand-row">
+        <button type="button" class="brand" data-nav="overview" aria-label="回到顶部概览">
+          <span class="brand-ico" id="brandLogo"></span>
+          <span class="brand-meta">
+            <span class="brand-name">小步 · 清透版</span>
+            <span class="brand-sub">macOS 原生版 v2.0</span>
+          </span>
+        </button>
+      </div>
+      <div class="nav-lbl">说明目录</div>
+      <nav class="nav-list" id="navList" aria-label="章节跳转">
+        <div class="nav-pill-bg" id="navPill" aria-hidden="true"></div>
+      </nav>
+    </div>
+    <div class="side-foot">
+      <div class="side-meta"><span>最低系统</span><strong>macOS 13+</strong></div>
+      <div class="side-meta"><span>支持架构</span><strong>M 芯片 + Intel</strong></div>
+      <div class="side-meta"><span>数据格式</span><strong>v1 互通 JSON</strong></div>
+    </div>
+  </aside>
+
+  <div class="main-shell">
+    <header class="titlebar">
+      <div class="tb-l">
+        <div class="mobile-brand" id="mobileBrand"></div>
+        <label class="search-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16.2 16.2 4.6 4.6"/></svg>
+          <input id="docSearch" type="text" placeholder="搜索功能、目录或命令" autocomplete="off" aria-label="搜索功能、目录或命令">
+          <span class="kbd" id="searchKbd">⌘ K</span>
+        </label>
+      </div>
+      <div class="tb-r">
+        <button type="button" class="lg-btn-accent lg-rim is-sm has-ico tb-cloud-btn" data-nav="cloud">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:translateX(1px)" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6.4 5.2c0-1.4 1.4-2.2 2.6-1.5l10.6 6.8a1.8 1.8 0 0 1 0 3l-10.6 6.8c-1.2.7-2.6-.1-2.6-1.5Z"/></svg>
+          <span>云端出包</span>
+        </button>
+        <button type="button" class="lg-btn-clear lg-rim is-ico" id="appearBtn" aria-label="外观与清晰度设置" aria-expanded="false" title="外观与清晰度">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="17" r="2" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="ws" id="workspace">
+      <div class="ws-inner">
+        <!-- Section 1: Overview Hero (Z1.5 Restrained Lens) -->
+        <section id="sec-overview" class="hero-lens">
+          <div>
+            <div class="hero-kicker">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>
+              <span>一次只做一件小事 · macOS 原生工程</span>
+            </div>
+            <h1 class="hero-title">小步 · 清透版 (macOS)</h1>
+            <p class="hero-desc">以原生 Swift（AppKit + WKWebView + SwiftPM）打造的离线桌面端，零第三方依赖，完整保留顶部菜单栏值守、毛玻璃浮动桌面便签、双通道到点提醒、登录恢复与本机 <code>xiaobu</code> 命令行，数据与 Windows 清透版 100% 互通。</p>
+            <div class="hero-actions">
+              <button type="button" class="lg-btn-accent lg-rim has-ico" data-nav="cloud">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:translateX(1px)" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6.4 5.2c0-1.4 1.4-2.2 2.6-1.5l10.6 6.8a1.8 1.8 0 0 1 0 3l-10.6 6.8c-1.2.7-2.6-.1-2.6-1.5Z"/></svg>
+                <span>3 步云端出 DMG</span>
+              </button>
+              <button type="button" class="lg-btn-clear lg-rim has-ico" data-nav="cli">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m8 9.5 3 2.5-3 2.5M13 14.5h3"/></svg>
+                <span>查看命令行速查</span>
+              </button>
+              <button type="button" class="lg-btn-clear lg-rim has-ico" data-nav="interop">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10l-3-3m3 13H7l3 3"/></svg>
+                <span>与 Windows 互通</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-stats" aria-label="核心规格">
+            <div>
+              <div class="stat-primary-lbl">与 Windows 清透版数据互通</div>
+              <div class="h-num-row">
+                <span class="h-num">100</span>
+                <span class="h-unit">% 无损</span>
+              </div>
+            </div>
+            <div class="stat-mini-grid">
+              <div class="stat-mini"><b>0 外部依赖</b><span>纯 SwiftPM 系统框架</span></div>
+              <div class="stat-mini"><b>双架构通用</b><span>arm64 + x86_64</span></div>
+              <div class="stat-mini"><b>10 条指令</b><span>本机 xiaobu CLI</span></div>
+              <div class="stat-mini"><b>完全离线</b><span>零网络外联请求</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Core Features -->
+        <section id="sec-features" class="card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">核心能力（与 Windows 清透版 1:1 对齐）</h2>
+              <p class="sec-sub">围绕零压迫专注体验打造，后台提醒与命令行全在本地闭环运行</p>
+            </div>
+            <span class="pill-tag">7 项原生能力</span>
+          </div>
+          <div class="feature-list" id="featureList"></div>
+        </section>
+
+        <!-- Section 3: Directory Structure -->
+        <section id="sec-structure" class="card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">工程目录结构</h2>
+              <p class="sec-sub">独立自包含目录，可直接推送至 GitHub 触发构建，不依赖原 Windows 目录</p>
+            </div>
+            <div class="seg-wrap" id="treeFilter" role="tablist" aria-label="按模块筛选目录"></div>
+          </div>
+          <div class="tree-grid" id="treeGrid"></div>
+        </section>
+
+        <!-- Section 4: Cloud Build via GitHub Actions -->
+        <section id="sec-cloud" class="card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">在 Windows 上云端一键出 .dmg / .app</h2>
+              <p class="sec-sub">无需自备 Mac，通过内置 GitHub Actions 工作流自动编译通用安装包</p>
+            </div>
+            <span class="pill-tag" id="stepProgress">已完成 0 / 3 步</span>
+          </div>
+
+          <div class="repo-bar">
+            <label for="repoUrl">
+              <span>填入你的 GitHub 仓库地址（自动更新下方推送命令）</span>
+              <input id="repoUrl" type="text" value="https://github.com/<你的用户名>/<仓库名>.git" autocomplete="off" spellcheck="false">
+            </label>
+            <button type="button" class="lg-btn-clear lg-rim is-sm" id="resetRepo">恢复占位</button>
+          </div>
+
+          <div class="step-list" id="cloudSteps"></div>
+
+          <div class="artifact-grid" aria-label="云端构建成品">
+            <div class="art-tile">
+              <strong>macOS 安装镜像（推荐）</strong>
+              <code>小步-清透版-2.0.0-macOS.dmg</code>
+              <span>拖入「应用程序」即用，内含命令行一键安装脚本</span>
+            </div>
+            <div class="art-tile">
+              <strong>绿色应用压缩包</strong>
+              <code>小步-清透版-2.0.0-macOS-app.zip</code>
+              <span>解压即得完整 Universal 小步.app 本体</span>
+            </div>
+            <div class="art-tile">
+              <strong>独立命令行归档</strong>
+              <code>xiaobu-cli-2.0.0-macOS.tar.gz</code>
+              <span>含通用二进制 xiaobu 与智能体排程示例 JSON</span>
+            </div>
+          </div>
+
+          <div class="calm-note">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.8 7.5 2.8v5.8q0 6.6-7.5 10.2-7.5-3.6-7.5-10.2V5.6Z"/><path d="m8.8 11.8 2.2 2.3 4.4-4.6"/></svg>
+            <div><strong>首次打开未签名应用提示：</strong>如未在仓库 Secrets 配置 Apple Developer ID（<code>MACOS_SIGN_IDENTITY</code>），工作流会自动进行本地 Ad-hoc 签名。在 Mac 首次打开时，于「应用程序」中按住 <strong>Control 键单击「小步.app」→ 选择「打开」</strong>，或在「系统设置 → 隐私与安全性」点击「仍要打开」即可放行。</div>
+          </div>
+        </section>
+
+        <!-- Section 5: Local Mac Build & CLI Quick Reference -->
+        <section id="sec-cli" class="card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">Mac 本地构建与 xiaobu 命令行</h2>
+              <p class="sec-sub">在 Mac 上可直接用 Xcode 打开 Package.swift 调试，或用终端一键打包与联动 AI 智能体</p>
+            </div>
+            <div class="seg-wrap" id="cliFilter" role="tablist" aria-label="筛选命令行分类"></div>
+          </div>
+
+          <div class="dual-grid" style="margin-bottom:var(--sp-5);">
+            <div class="path-card">
+              <div class="path-card-hd">
+                <strong>Mac 本地打包（.app + .dmg）</strong>
+                <button type="button" class="lg-btn-clear lg-rim is-sm" data-copy="node web/build.mjs&#10;bash scripts/package-macos.sh">复制</button>
+              </div>
+              <code>node web/build.mjs &amp;&amp; bash scripts/package-macos.sh</code>
+              <p>也可运行 <code>open Package.swift</code> 直接在 Xcode 中打开调试。</p>
+            </div>
+            <div class="path-card">
+              <div class="path-card-hd">
+                <strong>安装全局 xiaobu 命令</strong>
+                <button type="button" class="lg-btn-clear lg-rim is-sm" data-copy="bash scripts/install-cli.sh&#10;xiaobu help">复制</button>
+              </div>
+              <code>bash scripts/install-cli.sh</code>
+              <p>优先软链至 <code>/opt/homebrew/bin</code> 或 <code>/usr/local/bin</code>，无权限时回落至 <code>~/.local/bin</code>。</p>
+            </div>
+          </div>
+
+          <div class="cmd-list" id="cmdList"></div>
+        </section>
+
+        <!-- Section 6: Windows Interoperability -->
+        <section id="sec-interop" class="card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">与 Windows 清透版的数据互通</h2>
+              <p class="sec-sub">两端共用同一份 UTF-8 JSON (v1) 协议，导出的备份文件可随时双向无损导入</p>
+            </div>
+            <span class="pill-tag">UTF-8 JSON · v1</span>
+          </div>
+
+          <div class="dual-grid">
+            <div class="path-card">
+              <div class="path-card-hd">
+                <strong>macOS 本机数据路径</strong>
+                <button type="button" class="lg-btn-clear lg-rim is-sm" data-copy="~/Library/Application Support/XiaobuClear/steps.json">复制路径</button>
+              </div>
+              <code>~/Library/Application Support/XiaobuClear/steps.json</code>
+              <p>采用临时文件原子替换写入；桌面便签位置存放在同目录 <code>note-layout.json</code>，本地命令通道为 <code>0600</code> 权限 Unix Socket。</p>
+            </div>
+            <div class="path-card">
+              <div class="path-card-hd">
+                <strong>Windows 本机数据路径</strong>
+                <button type="button" class="lg-btn-clear lg-rim is-sm" data-copy="%LOCALAPPDATA%\XiaobuClear\steps.json">复制路径</button>
+              </div>
+              <code>%LOCALAPPDATA%\XiaobuClear\steps.json</code>
+              <p>在任意一端进入「设置与备份 → 导出备份（JSON）」，拷贝到另一端「导入备份」即可完整保留任务、步骤进度、日程、长期项目与足迹留言。</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <nav class="mobile-nav grainy" id="mobileNav" aria-label="底部章节导航"></nav>
+  </div>
+</div>
+
+<!-- Top-Right Quiet Appearance Flyout (Z2 Frosted Acrylic) -->
+<div class="fly grainy" id="appearFly" role="dialog" aria-label="外观与清晰度设置">
+  <div class="fly-row">
+    <span>深色外观<small>柔和深海空灵模式</small></span>
+    <button type="button" class="sw" id="swDark" role="switch" aria-checked="false" aria-label="切换深色外观"></button>
+  </div>
+  <div class="fly-row" style="flex-direction:column;align-items:flex-start;">
+    <span>浅色天光氛围<small id="toneSub">切换不同自然日光色调</small></span>
+    <div class="tone-swatches" id="toneSwatches"></div>
+  </div>
+  <div class="fly-row" style="flex-direction:column;align-items:flex-start;">
+    <span style="width:100%;flex-direction:row;justify-content:space-between;align-items:center;">
+      <span>通透柔雾强度</span>
+      <small id="glassVal">100%</small>
+    </span>
+    <input type="range" id="glassRange" class="range-in" min="60" max="130" step="5" value="100" aria-label="调整背景模糊强度">
+  </div>
+  <div class="fly-row">
+    <span>降低透明度<small>切换纯实底卡片，提升对比清晰度</small></span>
+    <button type="button" class="sw" id="swReduce" role="switch" aria-checked="false" aria-label="切换降低透明度"></button>
+  </div>
+</div>
+
+<div id="toast" class="grainy" role="status" hidden></div>
+
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const escHtml = s => String(s ?? '').replace(/[&"'<>]/g, c => ({ '&': '&amp;', '"': '&quot;', "'": '&#39;', '<': '&lt;', '>': '&gt;' }[c]));
+function setHtml(el, markup) { if (el) el.innerHTML = markup; }
+
+const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="var(--logo-tile)" stroke="var(--logo-rim)" stroke-width="2"/>
+  <path d="M16 44q6-2.5 5.5-14C21 18 27.5 12 37 12c8.5 0 14 5.5 14 14.5 0 6.5-6.2 9.2-7.8 14.5l-.8 9.2Q26.5 56 16 44Z" fill="var(--duck-body)" stroke="var(--duck-stroke)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M50.8 25q1 2.2 5.4 3.2c3 1.4-3.2 5.6-9.5 3.2q-2.2-1.5.8-4.8Z" fill="var(--duck-bill)" stroke="var(--duck-stroke)" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M21 35q10 5 24 3.2l-.8 6.4q-12 2.4-24.8-4Z" fill="var(--duck-scarf)" stroke="var(--duck-stroke)" stroke-width="2.2" stroke-linejoin="round"/>
+  <ellipse cx="40.5" cy="24" rx="2.3" ry="2.8" fill="var(--duck-stroke)"/>
+  <ellipse cx="35.2" cy="29.5" rx="4.2" ry="2.2" fill="var(--duck-cheek)" opacity="0.82"/>
+</svg>`;
+
+const svgIcons = {
+  overview: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
+  features: '<path d="M10.5 4.2c1.2 5.2 2 6 7.3 7.3-5.3 1.3-6.1 2.1-7.3 7.3-1.2-5.2-2-6-7.3-7.3 5.3-1.3 6.1-2.1 7.3-7.3Z"/>',
+  structure: '<path d="M3.5 6.5a2 2 0 0 1 2-2h4.2l2 2.2h6.8a2 2 0 0 1 2 2v8.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>',
+  cloud: '<path d="M7 18.5h10.5a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.6 9.2 4.2 4.2 0 0 0 7 18.5Z"/><path d="M12 15v-5m-2.2 2.2L12 10l2.2 2.2"/>',
+  cli: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m8 9.5 3 2.5-3 2.5M13 14.5h3"/>',
+  interop: '<path d="M7 7h10l-3-3m3 13H7l3 3"/>',
+  shield: '<path d="m12 2.8 7.5 2.8v5.8q0 6.6-7.5 10.2-7.5-3.6-7.5-10.2V5.6Z"/><path d="m8.8 11.8 2.2 2.3 4.4-4.6"/>',
+  window: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 9.2h17"/>',
+  menu: '<rect x="3.5" y="4.5" width="17" height="5" rx="2"/><path d="M7 14h10M7 18h6"/>',
+  note: '<path d="M14 20H5.5a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2V13.5Zm0 0v-6.5h6.5M7.5 8.5h8.5M7.5 12.5h3.5"/>',
+  bell: '<path d="M5.5 10.2a6.5 6.5 0 0 1 13 0c0 3.8 1 4.8 2 6.6H3.5c1-1.8 2-2.8 2-6.6M10 19.8q2 2.4 4 0M12 2.4v1.2"/>',
+  power: '<path d="M12 3.5v8M6.6 6.8a7.5 7.5 0 1 0 10.8 0"/>',
+  done: '<path d="m5 12.2 4.6 4.6L19.2 7.2" stroke-width="2.2"/>'
+};
+const ico = (k, sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svgIcons[k] || ''}</svg>`;
+
+const navSections = [
+  { id: 'overview', label: '概览', short: '概览', ico: 'overview', cnt: '' },
+  { id: 'features', label: '核心能力', short: '能力', ico: 'features', cnt: '7' },
+  { id: 'structure', label: '目录结构', short: '目录', ico: 'structure', cnt: '10' },
+  { id: 'cloud', label: '云端出包', short: '出包', ico: 'cloud', cnt: '3 步' },
+  { id: 'cli', label: '本地与命令行', short: '命令', ico: 'cli', cnt: '10' },
+  { id: 'interop', label: '数据互通', short: '互通', ico: 'interop', cnt: '' }
+];
+
+const features = [
+  { ico: 'shield', title: '100% 离线运行', tag: '零外联', key: true, desc: '通过 WKURLSchemeHandler 提供 xiaobu://app/ 离线源，拦截全部外部网络请求；状态以临时文件原子替换落盘至本机应用支持目录。' },
+  { ico: 'window', title: 'macOS 原生融合标题栏', tag: '红绿灯避让', key: true, desc: '系统红绿灯自然融入清透顶栏，侧栏顶部与紧凑置顶小窗自动避让；支持顶栏空白处原生拖拽、双击缩放、完整 ⌘ 快捷键与原生导入导出面板。' },
+  { ico: 'menu', title: '顶部菜单栏常驻值守', tag: 'NSStatusItem', key: false, desc: '存在今日待提醒日程或桌面便签开启时，关闭主窗自动退居顶部菜单栏，可随时一键打开主窗、查看今日日程、切换桌面便签或完全退出。' },
+  { ico: 'note', title: '原生浮动桌面便签', tag: '真实毛玻璃', key: true, desc: '非激活态 NSPanel 搭配系统毛玻璃纸面，随四套主题实时变色；支持置顶切换、折叠展开、跨桌面伴随、顶边锚点记忆与小步鸭 6 支欢呼动效。' },
+  { ico: 'bell', title: '双保险到点提醒', tag: '浮窗 + 通知中心', key: true, desc: '到点于屏幕右上角弹出不抢焦点的清透提醒卡片（一键「去做 / 10 分钟后 / 跳过」），同时在应用包环境下联动 macOS 系统通知中心，无惧权限折叠。' },
+  { ico: 'power', title: '三态登录项恢复', tag: 'LaunchAgent', key: false, desc: '通过 ~/Library/LaunchAgents/com.xiaobu.clear.plist 完整对齐「关闭 / 仅待提醒日程后台恢复 / 每次登录打开」三种模式。' },
+  { ico: 'cli', title: '本机 xiaobu 命令行协作', tag: 'Unix Socket', key: false, desc: '采用仅当前用户可读写（0600 权限）的本地 Unix Socket 与 4 字节帧协议，自动兼容 Windows UTF-8 BOM JSON，未运行时静默拉起主程序。' }
+];
+
+const treeNodes = [
+  { cat: 'swift', path: 'Package.swift', tag: 'SwiftPM 5.9+', desc: '零第三方依赖工程定义，声明 XiaobuCore、XiaobuApp 与 xiaobu 三个模块，Xcode 可直接打开。' },
+  { cat: 'swift', path: 'Sources/XiaobuCore/', tag: '共享层', desc: '本机数据/Socket/登录项路径常量，以及 4 字节小端长度前缀 UTF-8 帧读写协议。' },
+  { cat: 'swift', path: 'Sources/XiaobuApp/', tag: '原生宿主', desc: '融合标题栏主窗、离线 WKWebView、菜单栏图标、毛玻璃桌面便签、双通道提醒与后台 IPC 服务。' },
+  { cat: 'swift', path: 'Sources/XiaobuCLI/', tag: '命令行', desc: '独立本机 xiaobu 二进制，与 Windows xiaobu.exe 命令参数与返回 JSON 100% 互通。' },
+  { cat: 'web', path: 'web/src/', tag: '清透前端', desc: '自包含小步清透版前端源码，已适配 WKWebView 双向桥接、macOS 快捷键与 4 项细节优化。' },
+  { cat: 'web', path: 'web/build.mjs', tag: '零依赖构建', desc: '将前端合并为 273 KB 单文件 ui.html，并同步输出到 Swift 资源目录与独立离线网页。' },
+  { cat: 'web', path: '小步_清透版_离线网页.html', tag: '独立网页', desc: '双击浏览器即可运行的完整离线版，方便无安装体验或临时查阅。' },
+  { cat: 'ci', path: 'resources/generate-icns.sh', tag: '图标生成', desc: '在 macOS 上用 CoreGraphics 与 iconutil 自动绘制 1024px 高清矢量小步鸭 .icns 图标。' },
+  { cat: 'ci', path: 'scripts/package-macos.sh', tag: '打包脚本', desc: '编译 arm64 + x86_64 通用二进制，组装 小步.app、分步签名并制作 .dmg 与 CLI 归档。' },
+  { cat: 'ci', path: '.github/workflows/build-macos.yml', tag: '云端出包', desc: 'GitHub Actions macos-15 工作流：前端体检、双架构断言、CLI 冒烟与 Release 自动上传。' }
+];
+
+const cliCommands = [
+  { cat: 'query', cmd: 'xiaobu help', desc: '查看全部命令清单、本机时间与 JSON 排程示例' },
+  { cat: 'query', cmd: 'xiaobu list today', desc: '查询今天全部安排的步骤与当前完成进度（支持 tomorrow / 日期 / all）' },
+  { cat: 'query', cmd: 'xiaobu projects', desc: '列出全部长期项目以及每一天的推进进度' },
+  { cat: 'query', cmd: 'xiaobu next', desc: '获取当前正在进行或接下来要做的第一步' },
+  { cat: 'plan', cmd: 'xiaobu check 计划示例.json', desc: '整批预检计划文件与时段重叠，不写入本机数据（支持 - 读标准输入）' },
+  { cat: 'plan', cmd: 'xiaobu apply 计划示例.json', desc: '整批保存日程与项目，重复 ID 自动幂等保护（加 --update 更新）' },
+  { cat: 'plan', cmd: 'xiaobu move ID 2026-12-27 10:00', desc: '为指定任务改期并恢复到点提醒，原有步骤进度完整保留' },
+  { cat: 'act', cmd: 'xiaobu done ID 1', desc: '标记当前序号步骤完成（仅当明确做完时提交，序号从 1 开始）' },
+  { cat: 'act', cmd: 'xiaobu skip ID', desc: '跳过一件待办，不计入完成足迹' },
+  { cat: 'act', cmd: 'xiaobu note show', desc: '管理桌面便签显示状态（show / hide / status），或用 xiaobu open 唤起主窗' }
+];
+
+const prefsKey = 'xiaobu.macos.readme.prefs.v1';
+const stepKey = 'xiaobu.macos.readme.steps.v1';
+const defaultPrefs = { theme: 'light', tone: 'skylight', glassScale: 1, reduceTransparency: false };
+let prefs = (() => {
+  try { return { ...defaultPrefs, ...JSON.parse(localStorage.getItem(prefsKey) || '{}') }; }
+  catch (_) { return { ...defaultPrefs }; }
+})();
+let doneSteps = (() => {
+  try { return new Set(JSON.parse(localStorage.getItem(stepKey) || '[]')); }
+  catch (_) { return new Set(); }
+})();
+let activeTreeCat = 'all';
+let activeCliCat = 'all';
+let activeNav = 'overview';
+let query = '';
+let toastTimer;
+
+function savePrefs() {
+  try { localStorage.setItem(prefsKey, JSON.stringify(prefs)); } catch (_) {}
+}
+function saveSteps() {
+  try { localStorage.setItem(stepKey, JSON.stringify([...doneSteps])); } catch (_) {}
+}
+
+function showToast(text) {
+  const el = byId('toast');
+  clearTimeout(toastTimer);
+  setHtml(el, `${ico('done', 15)}<span>${escHtml(text)}</span>`);
+  el.hidden = false;
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+}
+
+async function copyText(text, label = '已复制到剪贴板') {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    showToast(label);
+  } catch (_) {
+    showToast('复制未成功，请手动选中复制');
+  }
+}
+
+function applyAppearance() {
+  const root = document.documentElement;
+  root.dataset.theme = prefs.theme;
+  root.dataset.tone = prefs.tone;
+  root.dataset.reduceTransparency = String(!!prefs.reduceTransparency);
+  root.style.colorScheme = prefs.theme;
+  root.style.setProperty('--glass-scale', String(prefs.glassScale));
+  const toneSub = byId('toneSub');
+  if (toneSub) toneSub.textContent = prefs.theme === 'dark' ? '点选任意氛围将切回浅色模式' : '切换不同自然日光色调';
+
+  const swDark = byId('swDark');
+  swDark.classList.toggle('is-on', prefs.theme === 'dark');
+  swDark.setAttribute('aria-checked', String(prefs.theme === 'dark'));
+
+  const swReduce = byId('swReduce');
+  swReduce.classList.toggle('is-on', !!prefs.reduceTransparency);
+  swReduce.setAttribute('aria-checked', String(!!prefs.reduceTransparency));
+
+  const range = byId('glassRange');
+  range.value = String(Math.round(prefs.glassScale * 100));
+  byId('glassVal').textContent = Math.round(prefs.glassScale * 100) + '%';
+
+  const tones = [
+    ['skylight', '晴雾天光'],
+    ['warm', '暖晨日光'],
+    ['seaglass', '海玻璃青']
+  ];
+  setHtml(byId('toneSwatches'), tones.map(([k, name]) =>
+    `<button type="button" class="tone-dot${prefs.theme === 'light' && prefs.tone === k ? ' is-on' : ''}" data-tone="${k}">${escHtml(name)}</button>`
+  ).join(''));
+}
+
+function renderNav() {
+  const html = navSections.map(s => {
+    const on = activeNav === s.id;
+    return `<button type="button" class="nav-btn${on ? ' is-on' : ''}" data-nav="${s.id}">
+      <span class="nav-l"><span class="nav-ico">${ico(s.ico, 16)}</span><span>${escHtml(s.label)}</span></span>
+      ${s.cnt ? `<span class="nav-cnt">${escHtml(s.cnt)}</span>` : ''}
+    </button>`;
+  }).join('');
+  setHtml(byId('navList'), '<div class="nav-pill-bg" id="navPill" aria-hidden="true"></div>' + html);
+  const idx = Math.max(0, navSections.findIndex(s => s.id === activeNav));
+  byId('navPill').style.transform = `translateY(${idx * 40}px)`;
+
+  setHtml(byId('mobileNav'), navSections.map(s => {
+    const on = activeNav === s.id;
+    return `<button type="button" class="m-tab${on ? ' is-on' : ''}" data-nav="${s.id}">${ico(s.ico, 17)}<span>${escHtml(s.short)}</span></button>`;
+  }).join(''));
+}
+
+function renderFeatures() {
+  const q = query.trim().toLowerCase();
+  const rows = features.filter(f => !q || (f.title + f.tag + f.desc).toLowerCase().includes(q));
+  setHtml(byId('featureList'), rows.length ? rows.map(f => `
+    <div class="f-row">
+      <span class="f-ico">${ico(f.ico, 18)}</span>
+      <div class="f-body">
+        <div class="f-title-line">
+          <span class="f-title">${escHtml(f.title)}</span>
+          ${f.key ? '<span class="dot-tag" title="核心特性"></span>' : ''}
+          <span class="pill-tag">${escHtml(f.tag)}</span>
+        </div>
+        <p class="f-desc">${escHtml(f.desc)}</p>
+      </div>
+    </div>
+  `).join('') : '<div class="empty-msg">没有匹配的功能项，试试其他关键词。</div>');
+}
+
+function renderTree() {
+  const tabs = [['all', '全部'], ['swift', 'Swift 原生'], ['web', '前端与网页'], ['ci', '脚本与云端']];
+  setHtml(byId('treeFilter'), tabs.map(([k, label]) =>
+    `<button type="button" class="seg-btn${activeTreeCat === k ? ' is-on' : ''}" data-treecat="${k}" role="tab" aria-selected="${activeTreeCat === k}">${escHtml(label)}</button>`
+  ).join(''));
+
+  const q = query.trim().toLowerCase();
+  const rows = treeNodes.filter(n =>
+    (activeTreeCat === 'all' || n.cat === activeTreeCat) &&
+    (!q || (n.path + n.tag + n.desc).toLowerCase().includes(q))
+  );
+  setHtml(byId('treeGrid'), rows.length ? rows.map(n => `
+    <div class="tree-item">
+      <div class="tree-path">
+        <code>${escHtml(n.path)}</code>
+        <span class="pill-tag">${escHtml(n.tag)}</span>
+      </div>
+      <p class="tree-desc">${escHtml(n.desc)}</p>
+    </div>
+  `).join('') : '<div class="empty-msg" style="grid-column:1/-1;">当前筛选条件下暂无匹配目录项。</div>');
+}
+
+function renderCloudSteps() {
+  const repo = (byId('repoUrl').value || '').trim() || 'https://github.com/<你的用户名>/<仓库名>.git';
+  const steps = [
+    {
+      id: 's1',
+      title: '1. 将本工程推送到 GitHub 仓库（公开或私有均可）',
+      desc: '本目录已内置全部前端源码与构建脚本，无需上传原 Windows 目录。',
+      code: `cd 小步清透版_macOS版\ngit init\ngit add .\ngit commit -m "feat: Xiaobu Clear macOS native app"\ngit branch -M main\ngit remote add origin ${repo}\ngit push -u origin main`
+    },
+    {
+      id: 's2',
+      title: '2. 手动触发 Actions 或推送版本号 Tag',
+      desc: '可在仓库 Actions 页选择「Build Xiaobu Clear macOS」点击 Run workflow，或直接推 Tag 自动建 Release。',
+      code: `git tag v2.0.0\ngit push origin v2.0.0`
+    },
+    {
+      id: 's3',
+      title: '3. 下载成品并在 Mac 上拖入「应用程序」',
+      desc: '约 1–2 分钟编译完成，在 Workflow Run 的 Artifacts 或 Releases 中下载 .dmg 镜像安装即可。',
+      code: `# 若需在 Mac 终端使用 xiaobu 命令，拖入「应用程序」后双击 DMG 内的安装脚本，或运行：\nbash scripts/install-cli.sh`
+    }
+  ];
+
+  byId('stepProgress').textContent = `已完成 ${doneSteps.size} / ${steps.length} 步`;
+  setHtml(byId('cloudSteps'), steps.map(s => {
+    const done = doneSteps.has(s.id);
+    return `<div class="step-card${done ? ' is-done' : ''}">
+      <div class="step-top">
+        <div class="step-left">
+          <button type="button" class="step-chk" data-step="${s.id}" aria-pressed="${done}" aria-label="标记完成 ${escHtml(s.title)}">${ico('done', 13)}</button>
+          <span class="step-name">${escHtml(s.title)}</span>
+        </div>
+        <span class="step-done-badge">${ico('done', 12)}已完成</span>
+      </div>
+      <p class="f-desc">${escHtml(s.desc)}</p>
+      <div class="code-box">
+        <pre>${escHtml(s.code)}</pre>
+        <button type="button" class="lg-btn-clear lg-rim is-sm copy-btn" data-copy="${escHtml(s.code)}">复制</button>
+      </div>
+    </div>`;
+  }).join(''));
+}
+
+function renderCli() {
+  const tabs = [['all', '全部'], ['query', '查询'], ['plan', '排程'], ['act', '进度与便签']];
+  setHtml(byId('cliFilter'), tabs.map(([k, label]) =>
+    `<button type="button" class="seg-btn${activeCliCat === k ? ' is-on' : ''}" data-clicat="${k}" role="tab" aria-selected="${activeCliCat === k}">${escHtml(label)}</button>`
+  ).join(''));
+
+  const q = query.trim().toLowerCase();
+  const rows = cliCommands.filter(c =>
+    (activeCliCat === 'all' || c.cat === activeCliCat) &&
+    (!q || (c.cmd + c.desc).toLowerCase().includes(q))
+  );
+  setHtml(byId('cmdList'), rows.length ? rows.map(c => `
+    <div class="cmd-row">
+      <code>${escHtml(c.cmd)}</code>
+      <span>${escHtml(c.desc)}</span>
+      <button type="button" class="lg-btn-clear lg-rim is-sm" data-copy="${escHtml(c.cmd)}">复制</button>
+    </div>
+  `).join('') : '<div class="empty-msg">没有匹配的命令行指令。</div>');
+}
+
+function scrollToSection(id) {
+  activeNav = id;
+  renderNav();
+  const target = byId('sec-' + id);
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Scheme C Pointer-Following Glass Glow (--mx / --my)
+document.addEventListener('pointermove', e => {
+  const btn = e.target.closest('.lg-btn-accent, .lg-btn-clear');
+  if (!btn) return;
+  const r = btn.getBoundingClientRect();
+  btn.style.setProperty('--mx', (e.clientX - r.left).toFixed(1) + 'px');
+  btn.style.setProperty('--my', (e.clientY - r.top).toFixed(1) + 'px');
+}, { passive: true });
+
+// Global Delegated Click Router
+document.addEventListener('click', e => {
+  const nav = e.target.closest('[data-nav]');
+  if (nav) { scrollToSection(nav.dataset.nav); return; }
+
+  const treeBtn = e.target.closest('[data-treecat]');
+  if (treeBtn) { activeTreeCat = treeBtn.dataset.treecat; renderTree(); return; }
+
+  const cliBtn = e.target.closest('[data-clicat]');
+  if (cliBtn) { activeCliCat = cliBtn.dataset.clicat; renderCli(); return; }
+
+  const stepBtn = e.target.closest('[data-step]');
+  if (stepBtn) {
+    const id = stepBtn.dataset.step;
+    if (doneSteps.has(id)) doneSteps.delete(id); else doneSteps.add(id);
+    saveSteps();
+    renderCloudSteps();
+    if (doneSteps.has(id)) showToast('这一步已完成');
+    return;
+  }
+
+  const copyBtn = e.target.closest('[data-copy]');
+  if (copyBtn) { copyText(copyBtn.dataset.copy); return; }
+
+  const toneBtn = e.target.closest('.tone-dot[data-tone]');
+  if (toneBtn) {
+    prefs.theme = 'light';
+    prefs.tone = toneBtn.dataset.tone;
+    savePrefs();
+    applyAppearance();
+    return;
+  }
+
+  const fly = byId('appearFly');
+  const appearBtn = byId('appearBtn');
+  if (e.target.closest('#appearBtn')) {
+    const next = !fly.classList.contains('is-on');
+    fly.classList.toggle('is-on', next);
+    appearBtn.setAttribute('aria-expanded', String(next));
+    return;
+  }
+  if (fly.classList.contains('is-on') && !e.target.closest('#appearFly')) {
+    fly.classList.remove('is-on');
+    appearBtn.setAttribute('aria-expanded', 'false');
+  }
+});
+
+byId('swDark').addEventListener('click', () => {
+  prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+  savePrefs();
+  applyAppearance();
+});
+
+byId('swReduce').addEventListener('click', () => {
+  prefs.reduceTransparency = !prefs.reduceTransparency;
+  savePrefs();
+  applyAppearance();
+});
+
+byId('glassRange').addEventListener('input', e => {
+  prefs.glassScale = Number(e.target.value) / 100;
+  savePrefs();
+  applyAppearance();
+});
+
+byId('repoUrl').addEventListener('input', renderCloudSteps);
+byId('resetRepo').addEventListener('click', () => {
+  byId('repoUrl').value = 'https://github.com/<你的用户名>/<仓库名>.git';
+  renderCloudSteps();
+});
+
+byId('docSearch').addEventListener('input', e => {
+  query = e.target.value;
+  renderFeatures();
+  renderTree();
+  renderCli();
+});
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    const inp = byId('docSearch');
+    inp.focus();
+    inp.select();
+  }
+  if (e.key === 'Escape') {
+    byId('appearFly').classList.remove('is-on');
+    byId('appearBtn').setAttribute('aria-expanded', 'false');
+  }
+});
+
+// Scroll Spy for Active Section Highlight
+const ws = byId('workspace');
+ws.addEventListener('scroll', () => {
+  const atBottom = ws.scrollTop + ws.clientHeight >= ws.scrollHeight - 24;
+  let current = atBottom ? navSections[navSections.length - 1].id : 'overview';
+  if (!atBottom) {
+    const top = ws.scrollTop + 120;
+    for (const s of navSections) {
+      const el = byId('sec-' + s.id);
+      if (el && el.offsetTop <= top) current = s.id;
+    }
+  }
+  if (current !== activeNav) {
+    activeNav = current;
+    renderNav();
+  }
+}, { passive: true });
+
+// Boot
+setHtml(byId('brandLogo'), logoSvg);
+setHtml(byId('mobileBrand'), `${logoSvg}<span>小步</span>`);
+byId('searchKbd').textContent = /Mac/i.test(navigator.platform || '') ? '⌘ K' : 'Ctrl K';
+applyAppearance();
+renderNav();
+renderFeatures();
+renderTree();
+renderCloudSteps();
+renderCli();
+</script>
+</body>
+</html>

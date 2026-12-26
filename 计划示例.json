@@ -1,0 +1,41 @@
+{
+  "tasks": [
+    {
+      "id": "desk-reset",
+      "title": "收拾书桌",
+      "date": "tomorrow",
+      "start": "09:00",
+      "duration": 10,
+      "category": "home",
+      "repeat": 3,
+      "steps": [
+        {"name": "把空杯子拿到厨房", "tiny": "拿起离自己最近的杯子", "seconds": 30},
+        "把散落的纸放在一起",
+        "擦一小块桌面"
+      ]
+    },
+    {
+      "id": "walk-out",
+      "title": "下楼走走",
+      "date": "tomorrow",
+      "start": "18:30",
+      "end": "18:45",
+      "category": "mug",
+      "steps": ["换上鞋子", "走到楼下", "沿着小路走一小段"]
+    }
+  ],
+  "projects": [
+    {
+      "id": "portfolio",
+      "title": "开发个人作品集",
+      "startDate": "tomorrow",
+      "start": "14:00",
+      "duration": 30,
+      "days": [
+        {"title": "确定首页结构", "steps": ["打开文档，写下首页的三个栏目", "给每个栏目挑一件作品"]},
+        {"title": "搭建首页", "steps": ["创建一个空白页面", "放入第一张作品图", "加上一行作品简介"]},
+        {"title": "检查展示效果", "steps": ["用手机尺寸打开预览", "修正一处排版", "把预览页保存下来"]}
+      ]
+    }
+  ]
+}
