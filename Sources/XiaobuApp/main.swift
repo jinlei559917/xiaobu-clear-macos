@@ -12,19 +12,17 @@ final class SingleInstanceLock {
 
     func acquire() -> Bool {
         let lockPath = XiaobuPaths.instanceLockFile.path
-        let file = Darwin.open(lockPath, O_CREAT | O_RDWR, 0o600)
-        guard file >= 0 else { return true }
-        if Darwin.flock(file, LOCK_EX | LOCK_NB) == 0 {
+        // Use BSD atomic O_EXLOCK | O_NONBLOCK to avoid Swift's Darwin.flock struct/function name collision.
+        let file = Darwin.open(lockPath, O_CREAT | O_RDWR | O_EXLOCK | O_NONBLOCK, 0o600)
+        if file >= 0 {
             fd = file
             return true
         }
-        Darwin.close(file)
         return false
     }
 
     deinit {
         if fd >= 0 {
-            Darwin.flock(fd, LOCK_UN)
             Darwin.close(fd)
         }
     }
